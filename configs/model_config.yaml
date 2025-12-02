@@ -1,0 +1,94 @@
+# PHASE 5: MODEL CONFIGURATION
+
+model:
+  architecture: "mlp" # mlp, cnn, lstm, transformer
+
+  # MLP configuration
+  mlp:
+    hidden_layers: [256, 128, 64]
+    activation: "relu"
+    dropout: 0.3
+    batch_norm: true
+
+  # CNN configuration (for spectrogram input)
+  cnn:
+    conv_layers:
+      - { filters: 32, kernel_size: 3, activation: "relu" }
+      - { filters: 64, kernel_size: 3, activation: "relu" }
+      - { filters: 128, kernel_size: 3, activation: "relu" }
+    pool_size: 2
+    dense_layers: [128, 64]
+    dropout: 0.4
+
+  # LSTM configuration (for time-series features)
+  lstm:
+    lstm_units: [128, 64]
+    dense_layers: [64, 32]
+    dropout: 0.3
+    bidirectional: true
+
+training:
+  # Emotion classes
+  classes:
+    - neutral
+    - happy
+    - sad
+    - angry
+    - fearful
+    - disgusted
+    - surprised
+
+  # Data split
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+  random_seed: 42
+
+  # Training parameters
+  batch_size: 32
+  epochs: 100
+  learning_rate: 0.001
+  optimizer: "adam" # adam, sgd, rmsprop
+
+  # Learning rate schedule
+  lr_scheduler:
+    enabled: true
+    type: "reduce_on_plateau" # step, exponential, reduce_on_plateau
+    patience: 10
+    factor: 0.5
+
+  # Early stopping
+  early_stopping:
+    enabled: true
+    patience: 15
+    min_delta: 0.001
+
+  # Class balancing
+  class_weights: "balanced" # balanced, null, or custom weights
+
+  # Augmentation (if applicable)
+  augmentation:
+    enabled: false
+    methods:
+      - time_stretch
+      - pitch_shift
+      - add_noise
+
+evaluation:
+  metrics:
+    - accuracy
+    - precision
+    - recall
+    - f1_score
+    - confusion_matrix
+
+  # Cross-validation
+  cross_validation:
+    enabled: false
+    n_folds: 5
+
+output:
+  checkpoint_dir: "models/checkpoints"
+  log_dir: "logs"
+  save_best_only: true
+  save_frequency: 5 # epochs
